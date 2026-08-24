@@ -1,4 +1,5 @@
 local keyset = vim.keymap.set
+
 local telescope = require "telescope"
 local builtin = require "telescope.builtin"
 local actions = require "telescope.actions"
@@ -33,7 +34,7 @@ telescope.setup {
     },
   },
 }
-require "telescope".load_extension "fzf"
+telescope.load_extension "fzf"
 
 keyset("n", "<space>fb", builtin.buffers, {})
 keyset("n", "<space>fd", builtin.find_files, {})
@@ -95,10 +96,10 @@ keyset("n", "<space>fm",
 
 vim.cmd [[
     cabbrev <expr> h (getcmdtype() == ':' && getcmdline() == 'h' ?
-                     \ 'Telescope help_tags<cr><c-r>=DT#Eatchar(" ")<cr>'
+                     \ '= require("telescope.builtin").help_tags()<cr><c-r>=DT#Eatchar(" ")<cr>'
                      \: 'h')
     cabbrev <expr> Man (getcmdtype() == ':' && getcmdline() == 'Man' ?
-                       \ 'Telescope man_pages<cr><c-r>=DT#Eatchar(" ")<cr>'
+                       \ '= require("telescope.builtin").man_pages()<cr><c-r>=DT#Eatchar(" ")<cr>'
                        \: 'h')
     ]]
 

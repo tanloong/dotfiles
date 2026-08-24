@@ -52,7 +52,7 @@ vim.api.nvim_create_autocmd("PackChanged", {
 		-- nvim-treesitter: refresh grammar parsers after an update
 		if name == "nvim-treesitter" then
 			if not ev.data.active then
-				vim.cmd.packadd("nvim-treesitter")
+				vim.pack.add("nvim-treesitter")
 			end
 			vim.cmd("TSUpdate")
 		end
@@ -75,7 +75,7 @@ vim.api.nvim_create_autocmd("PackChanged", {
 		-- markdown-preview.nvim: install node dependencies
 		if name == "markdown-preview.nvim" then
 			if not ev.data.active then
-				vim.cmd.packadd("markdown-preview.nvim")
+				vim.pack.add("markdown-preview.nvim")
 			end
 			vim.fn["mkdp#util#install"]()
 		end
@@ -83,7 +83,7 @@ vim.api.nvim_create_autocmd("PackChanged", {
 		-- firenvim: (re)install the browser extension manifest
 		if name == "firenvim" then
 			if not ev.data.active then
-				vim.cmd.packadd("firenvim")
+				vim.pack.add("firenvim")
 			end
 			vim.cmd("call firenvim#install(0)")
 		end
@@ -641,7 +641,7 @@ vim.schedule(function()
 		-- because vim.pack dedupes by active plugin, so we use the raw
 		-- `:packadd` (without `!`) to actually source those scripts. The module
 		-- is then available for the `setup()` call right after.
-		vim.cmd.packadd({ plug_name(p.spec) })
+		vim.pack.add({ plug_name(p.spec) })
 		if p.setup then
 			p.setup()
 		end

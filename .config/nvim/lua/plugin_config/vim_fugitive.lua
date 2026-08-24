@@ -1,6 +1,7 @@
 #!/usr/bin/env lua
 
 local map = vim.keymap.set
+
 map("n", "<space>g", "<Cmd>G<CR>")
 vim.cmd(
   [[
