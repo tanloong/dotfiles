@@ -17,6 +17,7 @@ Set-PSReadLineKeyHandler -Chord Ctrl+h -Function BackwardDeleteChar
 
 if (-not $env:PDFVIEWER)    { $env:PDFVIEWER    = 'SumatraPDF' }
 if (-not $env:FILE_MANAGER) { $env:FILE_MANAGER = 'lf' }
+if (-not $env:MANPAGER) { $env:MANPAGER = 'nvim --clean' }
 $env:LESSCHARSET="utf-8"
 
 #################################### alias #####################################

@@ -5,17 +5,9 @@ return {
 	settings = {
 		["rust-analyzer"] = {
 			check = {
-				command = "clippy",
+				command = "check",
 				invocationLocation = "workspace",
 				features = "all",
-				extraArgs = {
-					"--",
-					"--no-deps",
-					"-Dclippy::correctness",
-					"-Dclippy::complexity",
-					"-Wclippy::perf",
-					"-Wclippy::pedantic",
-				},
 			},
 			diagnostics = {
 				enable = true,

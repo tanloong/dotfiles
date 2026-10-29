@@ -123,7 +123,7 @@ local _search = function(_open)
 end
 
 map("n", "gs", function()
-  _search(function(text) vim.ui.open(("https://cn.bing.com/search?q=%s&form=QBLH"):format(vim.trim(text)), {cmd =  {vim.fn.has("win32") and "msedge.exe" or "chromium"} }) end)
+  _search(function(text) vim.ui.open(("https://cn.bing.com/search?q=%s&form=QBLH"):format(vim.trim(text)), {cmd =  {vim.fn.has("win32") and "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" or "chromium"} }) end)
 end)
 
 map("n", "gz", function()
@@ -217,12 +217,15 @@ map("n", "d<enter>",
   { desc = "squeeze empty lines" })
 
 -- TEXT OBJECTS
--- "in line" (entire line sans white-space; cursor at beginning--ie, ^)
-map({ "x", "o" }, "il", ":<c-u>normal! g_v^<cr>", { silent = true })
--- "around line" (entire line sans trailing newline; cursor at beginning--ie, 0)
-map({ "x", "o" }, "al", ":<c-u>normal! $v0<cr>", { silent = true })
+
+-- already builtin in nightly
+-- -- "in line" (entire line sans white-space; cursor at beginning--ie, ^)
+-- map({ "x", "o" }, "il", ":<c-u>normal! g_v^<cr>", { silent = true })
+-- -- "around line" (entire line sans trailing newline; cursor at beginning--ie, 0)
+-- map({ "x", "o" }, "al", ":<c-u>normal! $v0<cr>", { silent = true })
 -- "in document" (from first line to last; cursor at top--ie, gg)
 map({ "x", "o" }, "ib", ":<c-u>normal! GVgg<cr>", { silent = true })
+
 -- "in indentation" (indentation level sans any surrounding empty lines)
 map({ "x", "o" }, "ii", "<cmd>call textobject#inIndentation()<cr>", { silent = true })
 -- "around indentation" (indentation level and any surrounding empty lines)

@@ -30,6 +30,7 @@ local hl = vim.api.nvim_set_hl
 local has = vim.fn.has
 local vscode = vim.g.vscode
 local not_vscode = not vscode
+local group = vim.api.nvim_create_augroup("TlGroup", { clear = true })
 
 -- Source shorthands
 local gh = function(x)
@@ -431,7 +432,7 @@ end
 		end,
 	},
 	{
-		spec = { src = gh("tanloong/interlaced.nvim"), version = "dev" },
+		spec = { src = gh("tanloong/interlaced.nvim") },
 		when = { ft = "text" },
 		setup = function()
 			vim.g.interlaced = {
@@ -452,8 +453,7 @@ end
 					{ "n", "K", "navigate_up" },
 					{ "n", "md", "dump" },
 					{ "n", "ml", "load" },
-					{ "n", "gn", "next_unaligned" },
-					{ "n", "gN", "prev_unaligned" },
+					{ "n", "gn", "startlux" },
 					{ "n", "mt", "match_toggle" },
 					{ "n", "m;", "list_matches" },
 					{ "n", "ma", "match_add" },
