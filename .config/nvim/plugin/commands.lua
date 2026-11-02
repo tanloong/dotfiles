@@ -22,7 +22,7 @@ c("RM", function(a)
   local yes = vim.fn.confirm("The deletion can't be undone, are you sure?", "&Yes\n&No\n&Cancel")
   if yes == 1 then
     local ok, err = os.remove(fname)
-    assert(a.bang or ok, err)
+    if ok then assert(a.bang or ok, err) end
   end
 end, { bang = true })
 
