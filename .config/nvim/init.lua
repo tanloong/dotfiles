@@ -1,3 +1,5 @@
+-- vim.loader.enable({true})
+
 require('basics')
 require('keymaps')
 require('plugins')

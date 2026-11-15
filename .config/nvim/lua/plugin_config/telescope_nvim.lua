@@ -75,7 +75,7 @@ keyset("n", "<space>fo",
   end, {})
 keyset("n", "<space>fv",
   function()
-    local dotdir = vim.fn.has "win32" == 1 and (vim.fn.hostname() == "XB-20220816OSUK" and [[C:\Users\Administrator\Desktop\dotfiles]] or "D:/projects/dotfiles") or vim.fs.joinpath("~", "projects/dotfiles/")
+    local dotdir = vim.fn.has "win32" == 1 and (vim.fn.hostname() == "XB-20220816OSUK" and [[C:\Users\Administrator\Desktop\dotfiles]]) or vim.fs.joinpath("~", "projects/dotfiles/")
     local chunk, _ = loadfile(vim.fs.joinpath(dotdir, ".nvim.lua"))
     if chunk ~= nil then
       chunk()

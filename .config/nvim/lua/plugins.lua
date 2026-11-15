@@ -443,14 +443,14 @@ end
 					{ "n", ".", "pull_below" },
 					{ "n", ">", "pull_below_pair" },
 					{ "n", "d", "push_down_right_part" },
-					{ "n", "D", "push_down" },
+					{ "n", "d", "push_down" },
 					{ "n", "s", "leave_alone" },
 					{ "n", "[e", "swap_with_above" },
 					{ "n", "]e", "swap_with_below" },
-					{ "n", "U", "undo" },
-					{ "n", "R", "redo" },
-					{ "n", "J", "navigate_down" },
-					{ "n", "K", "navigate_up" },
+					{ "n", "u", "undo" },
+					{ "n", "r", "redo" },
+					{ "n", "j", "navigate_down" },
+					{ "n", "k", "navigate_up" },
 					{ "n", "md", "dump" },
 					{ "n", "ml", "load" },
 					{ "n", "gn", "startlux" },
@@ -464,14 +464,14 @@ end
 				lang_num = 2,
 				enable_keybindings_hook = function()
 					if vim.g.did_coc_loaded ~= nil then
-						vim.cmd([[CocDisable]])
+						vim.cmd([[cocdisable]])
 					end
 					vim.opt_local.undofile = false
 					vim.opt_local.signcolumn = "no"
 					vim.opt_local.relativenumber = false
 					vim.opt_local.number = false
 					require("interlaced").action.load()
-					require("interlaced").ShowChunkNr()
+					require("interlaced").showchunknr()
 				end,
 				sound_feedback = true,
 			}
@@ -494,7 +494,7 @@ end
 		end,
 	},
 	{
-		spec = { src = gh("max397574/better-escape.nvim"), version = "1.0.0" },
+		spec = { src = gh("max397574/better-escape.nvim"), version = "v1.0.0" },
 		when = "schedule",
 		setup = function()
 			require("better_escape").setup({

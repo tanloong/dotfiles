@@ -11,7 +11,7 @@ c("MV", function(a)
   local ok, err = os.remove(oldpath)
   assert(a.bang or ok, err)
 end, { force = true, nargs = 1, bang = true, complete = "file" })
-c("YP", [[let @+ = expand('%:p')]], { force = true,desc = "Yank full path" })
+c("YP", [[let @+ = has('win32') ? expand('%:p:gs?/?\\?') : expand('%:p') ]], { force = true,desc = "Yank full path" })
 c("YD", [[let @+ = expand('%:p:h')]], { force = true, desc = "Yank dirname" })
 c("YB", [[let @+ = expand('%:t')]], { force = true, desc = "Yank basename" })
 -- https://github.com/mfussenegger/dotfiles/blob/a28b73904fe3e57459c3f32e6fac8bba95133c62/vim/dot-config/nvim/commands.lua#L3C1-L11C22
