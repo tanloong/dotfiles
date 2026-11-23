@@ -5,8 +5,8 @@
 #X::Run "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
 #C::Run "D:\software\Libreoffice\program\soffice.exe"
-#A::Run "D:\software\Weixin\Weixin.exe"
-#Q::Run "D:\software\QQ\QQ.exe"
+#A::Run "C:\Users\tanloong\soft\wechat\Weixin\Weixin.exe"
+#Q::Run "C:\Users\tanloong\soft\qq\QQ.exe"
 #P::Run "D:\software\KeePassXC\KeePassXC.exe"
 #F::Run "D:\software\飞书\Feishu\Feishu.exe"
 

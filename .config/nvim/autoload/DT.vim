@@ -32,6 +32,6 @@ function! DT#RunFile()
 
     let l:file_path = expand('%:p')
     rightbelow split
-    execute 'terminal python ' . shellescape(l:file_path)
+    execute 'terminal uv run python ' . shellescape(l:file_path)
     startinsert
 endfunction

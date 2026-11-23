@@ -39,17 +39,6 @@ au({ "FocusLost", "BufLeave" }, {
 --   end,
 -- })
 
--- InGitRepo{{{
--- https://github.com/wbthomason/packer.nvim/discussions/534#discussioncomment-2747491
-local function check_git_repo()
-  local cmd = "git rev-parse --is-inside-work-tree"
-  if vim.fn.system(cmd) == "true\n" then
-    vim.api.nvim_exec_autocmds("User", { pattern = "InGitRepo" })
-    return true -- removes autocmd after lazy loading git related plugins
-  end
-end
-au({ "VimEnter", "DirChanged" }, { callback = function() vim.schedule(check_git_repo) end }) -- }}}
-
 -- au("BufEnter", { pattern = "term://*", command = 'startinsert' })
 -- Output is followed if cursor is on the last line.
 -- au("BufLeave", { pattern = "term://*", command = 'normal G' })

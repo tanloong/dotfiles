@@ -391,3 +391,9 @@ function Get-CpythonBinary {
 
 # pd -> 直接运行本地构建的 python
 function pd { & (Get-CpythonBinary) @args }
+
+Set-PSReadLineKeyHandler -Chord Tab -Function MenuComplete
+Register-ArgumentCompleter -CommandName git -Native -ScriptBlock {
+    param($wordToComplete, $CommandAst, $CursorPosition)
+    return (Complete-Git -CommandAst $CommandAst -CursorPosition $CursorPosition)
+}

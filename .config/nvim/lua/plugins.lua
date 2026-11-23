@@ -536,11 +536,16 @@ end
 	},
 	{
 		spec = gh("tpope/vim-fugitive"),
-		when = { event = "User InGitRepo" },
+		when = "schedule",
 		setup = function()
 			require("plugin_config.vim_fugitive")
 		end,
 	},
+  {
+    spec = gh("tpope/vim-rhubarb"),
+    when = "schedule",
+    setup = function() vim.cmd([[packadd vim-rhubarb]]) end,
+  },
 	-- {
 	-- 	spec = gh("nvim-mini/mini.files"),
 	-- 	cond = has("win32") == 1 and not_vscode,
@@ -671,22 +676,9 @@ vim.schedule(function()
 					end,
 				})
 			elseif type(when) == "table" and when.event then
-				local parts = vim.split(when.event, " ", { plain = true })
-				if parts[1] == "User" then
-					vim.api.nvim_create_autocmd("User", {
-						pattern = parts[2],
-						callback = function()
-							load_plugin(p)
-						end,
+					vim.api.nvim_create_autocmd(when.event, {
+						callback = function() if when.predicate() == true then load_plugin(p) end end,
 					})
-				else
-					vim.api.nvim_create_autocmd(parts[1], {
-						pattern = parts[2],
-						callback = function()
-							load_plugin(p)
-						end,
-					})
-				end
 			end
 		end
 	end
