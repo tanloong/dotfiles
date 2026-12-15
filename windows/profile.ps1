@@ -1,14 +1,8 @@
 # 自动设置控制台编码为 UTF-8（解决中文乱码）
-try {
-    chcp 65001 | Out-Null  # | Out-Null 隐藏 chcp 命令的输出（只执行，不显示）
-} catch {
-    Write-Host "⚠️ 设置编码失败：$_" -ForegroundColor Red
-}
-
-# 可选：额外设置 PowerShell 自身的输出编码（双重保障）
+# 说明：在 Windows 上，设置 [Console]::OutputEncoding / InputEncoding 会同时调用
+# SetConsoleOutputCP / SetConsoleCP，效果等同于 `chcp 65001`，但省去一次外部进程启动。
 $OutputEncoding = [Console]::OutputEncoding = [Console]::InputEncoding = [System.Text.UTF8Encoding]::new()
 
-Set-PSReadLineOption -EditMode Vi
 if (-not $env:EDITOR)       { $env:EDITOR       = 'nvim' }
 if (-not $env:VISUAL)       { $env:VISUAL       = 'nvim' }
 Set-PSReadLineKeyHandler -Key "Ctrl+e" -Function ViEditVisually # CTRL-E enters current line buffer editor
@@ -78,13 +72,31 @@ function New-DirectoryAndSetLocation {
 }
 Set-Alias -Name mcd -Value New-DirectoryAndSetLocation
 
-
-Set-PSReadLineOption -Colors @{
-    Command = 'Green'           # 命令（如 Get-Process）
+$PSReadLineOptions = @{
+    EditMode = "Vi"
+    # Prediction相关配置导致在 Nvim 里执行 :grep 时报错:
+    # ```
+    # The predictive suggestion feature cannot be enabled because the console
+    # output doesn't support virtual terminal processing or it's
+    # redirected.
+    # ```
+    # 解决办法可以是加一个判断，只在交互式启用prediction设置，但目前是把Nvim的Windows Shell改成cmd了，cmd启动更快
+    PredictionSource = "HistoryAndPlugin"
+    PredictionViewStyle = "InlineView"
+    HistoryNoDuplicates = $true
+    MaximumHistoryCount = 10000
+    Colors = @{
+      Command = 'Green'
+      InlinePrediction = "`e[38;5;238m"
+    }
 }
+Set-PSReadLineOption @PSReadLineOptions
 
 Set-PSReadLineKeyHandler -Key Ctrl+W -Function BackwardDeleteWord
 Set-PSReadLineKeyHandler -Key Ctrl+D -Function DeleteCharOrExit
+# Ctrl+i 用于接受灰色行内建议
+# 注意：终端里 Ctrl+i 与 Tab 是同一个控制字符，若你的终端把它当 Tab 发送，
+# 实际触发的会是 Tab 的绑定（ViTabCompleteNext），那看起来就像“补全出不一样的内容”。
 Set-PSReadLineKeyHandler -Chord 'Ctrl+i' -Function AcceptSuggestion
 
 ################################################################################
@@ -126,11 +138,10 @@ Set-Alias -Name 这里 -Value deactivate
 
 ##################################### fzf ######################################
 
-# 让 powershell 默认输出 utf8 编码，不然 fzf 会乱码
+# 编码已在 profile 开头统一设为 UTF-8，这里不再重复设置（fzf 不会乱码）
 # Reference:
   # https://reine-ishyanami.github.io/blogs/ops/powershellUtf8.html
   # https://github.com/junegunn/fzf/pull/3951
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 function Invoke-FzfWith {
     param(
@@ -212,9 +223,14 @@ Set-Alias -Name s -Value Invoke-Item-Dot
 # 重新定义 prompt: 先写前缀，再移动光标，再写路经
 function global:prompt {
     # ---------- 目录提示 ----------
-    $loc = $executionContext.SessionState.Path.CurrentLocation;
-    $drv = (Get-Location).Drive.Name
-    $leaf = Split-Path -Leaf $pwd
+    # 直接用 PathInfo 和 .NET 取路径，避免每次 prompt 调用 Get-Location / Split-Path cmdlet
+    $loc = $executionContext.SessionState.Path.CurrentLocation
+    $drv = $loc.Drive.Name
+    $leaf = if ($loc.Provider.Name -eq 'FileSystem') {
+        [System.IO.Path]::GetFileName($loc.ProviderPath)
+    } else {
+        Split-Path -Leaf $loc.Path
+    }
     $green = "`e[92m"
     $blue = "`e[38;2;0;95;255m"
     $reset = "`e[0m"
@@ -303,7 +319,7 @@ function Link-File {
     param (
         [Parameter(Mandatory=$true)]
         [string]$FROM,
-        
+
         [Parameter(Mandatory=$true)]
         [string]$TO
     )
@@ -352,22 +368,27 @@ function Link-File {
         Write-Error "Failed to create link: $_"
         return $false
     }
-    
+
     return $true
 }
 
-Set-PSReadLineOption -HistoryNoDuplicates
-Set-PSReadLineOption -MaximumHistoryCount 10000
 
 #################################### zoxide ####################################
 
 Set-Alias -Name 可 -Value __zoxide_z
 
 
-$Env:GIT_EDITOR = "nvim"
+$Env:GIT_EDITOR = "nvim -u NONE"
 
-# zoxide
-Invoke-Expression (& { (zoxide init powershell | Out-String) })
+# zoxide: 初始化脚本是静态的，缓存到文件里，避免每次启动都跑一次外部 `zoxide init`
+# zoxide 升级后可用下面命令重新生成：
+#   zoxide init powershell | Set-Content -Encoding UTF8 "$PSScriptRoot\zoxide-init.ps1"
+$zoxideInit = Join-Path (Split-Path -Parent $PROFILE.CurrentUserCurrentHost) 'zoxide-init.ps1'
+if (Test-Path $zoxideInit) {
+    . $zoxideInit
+} else {
+    Invoke-Expression (& { (zoxide init powershell | Out-String) })
+}
 
 ################################## cpython ##################################
 # 本地构建的 CPython 调用封装（对应 fish 里的 pd / pm / pu / ps 缩写）
@@ -392,8 +413,47 @@ function Get-CpythonBinary {
 # pd -> 直接运行本地构建的 python
 function pd { & (Get-CpythonBinary) @args }
 
-Set-PSReadLineKeyHandler -Chord Tab -Function MenuComplete
-Register-ArgumentCompleter -CommandName git -Native -ScriptBlock {
-    param($wordToComplete, $CommandAst, $CursorPosition)
-    return (Complete-Git -CommandAst $CommandAst -CursorPosition $CursorPosition)
+# Set-PSReadLineKeyHandler -Chord Tab -Function MenuComplete
+Register-ArgumentCompleter -CommandName git -Native -ScriptBlock { param($wordToComplete, $CommandAst, $CursorPosition) return (Complete-Git -CommandAst $CommandAst -CursorPosition $CursorPosition) }
+
+# 从 fork 的 PR 分支创建 CPython worktree 并切过去
+# 用法: cw vasiliyk:gh-156186-bracketed-paste
+# 等价于:
+#   cd ~/projects/cpython/main
+#   git remote add vasiliyk https://github.com/vasiliyk/cpython
+#   git fetch vasiliyk
+#   git worktree add -b vasiliyk/gh-156186-bracketed-paste ../gh-156186-bracketed-paste vasiliyk/gh-156186-bracketed-paste
+#   cd ../gh-156186-bracketed-paste
+function New-CpythonWorktree {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory, Position = 0)]
+        [ValidatePattern('^[^/:]+:[^/:]+$')]
+        [string]$UserBranch
+    )
+
+    $user, $branch = $UserBranch -split ':', 2
+    $repo = Join-Path $CPythonRoot 'main'
+    $worktree = Join-Path (Split-Path -Parent $repo) $branch
+    $remoteBranch = "$user/$branch"
+
+    if (-not (Test-Path (Join-Path $repo '.git'))) {
+        throw "CPython 主仓库不存在: $repo"
+    }
+
+    Push-Location $repo
+    try {
+        if ($user -notin (git remote)) {
+            git remote add $user "https://github.com/$user/cpython"
+            if ($LASTEXITCODE -ne 0) { throw "添加 remote 失败: $user" }
+        }
+        git fetch $user
+        if ($LASTEXITCODE -ne 0) { throw "git fetch $user 失败" }
+        git worktree add -b $remoteBranch $worktree $remoteBranch
+        if ($LASTEXITCODE -ne 0) { throw "git worktree add 失败" }
+    }
+    finally {
+        Pop-Location
+    }
+    Set-Location $worktree
 }

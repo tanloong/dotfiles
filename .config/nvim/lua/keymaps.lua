@@ -29,8 +29,8 @@ map("n", "sS", ":%!")
 map("n", ">", ">>")
 map("n", "<", "<<")
 map({ "n", "v" }, "M", "J")
-map("n", "ga", "<Cmd>tabnew | term lazygit<CR>i")
-map("n", "gA", "<Cmd>tabnew | term gitui<CR>i")
+-- map("n", "ga", "<Cmd>tabnew | term lazygit<CR>i")
+-- map("n", "gA", "<Cmd>tabnew | term gitui<CR>i")
 -- keyset('n', 'ga', '<Cmd>tabe<CR><Cmd>term gitui<CR>i')
 map("n", "gf", "gF")
 map("n", "<c-p>", ":%s///g<Left><Left>")
@@ -407,3 +407,9 @@ map("n", "gd", vim.lsp.buf.definition)
 map({ "n", "v" }, "<leader>qf", function() vim.lsp.buf.code_action({ context = { only = { "quickfix" } }, apply = true }) end, { desc = "LSP quickfix (apply fix at cursor)" })
 map("n", "gcb", "<Cmd>e ++enc=gbk<CR>")
 map("n", "gcu", "<Cmd>e ++enc=utf-8<CR>")
+
+-- -- 使用 ctrl+num 来切换 tabpage
+-- for i = 1, 9 do
+--   map("n", ("<C-%d>"):format(i), ("%dgt"):format(i))
+--   map("t", ("<C-%d>"):format(i), ("<C-\\><C-n>%dgt"):format(i))
+-- end

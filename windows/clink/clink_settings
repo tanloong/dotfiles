@@ -1,0 +1,18 @@
+autosuggest.inline = True
+
+# name: Controls what startup logo to show
+# type: enum
+# options: none,full,short
+clink.logo = none
+
+color.cmd = green
+
+color.doskey = green
+color.executable = green
+debug.log_terminal = False
+
+# name: Use special sequences for Ctrl-H, -I, -M, -[
+# type: boolean
+terminal.differentiate_keys = True
+
+prompt.spacing = compact

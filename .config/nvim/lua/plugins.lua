@@ -27,10 +27,8 @@
 
 local map = vim.keymap.set
 local hl = vim.api.nvim_set_hl
-local has = vim.fn.has
 local vscode = vim.g.vscode
 local not_vscode = not vscode
-local group = vim.api.nvim_create_augroup("TlGroup", { clear = true })
 
 -- Source shorthands
 local gh = function(x)
@@ -328,6 +326,7 @@ end
 		spec = gitee("tanloong/vim-surround.git"),
 		when = "schedule",
 		setup = function()
+      vim.cmd("packadd vim-surround")
 			vim.keymap.set("x", "s", "<Plug>VSurround")
 		end,
 	},
@@ -340,7 +339,8 @@ end
 	},
 	{
 		spec = "https://github.com/Vigemus/iron.nvim",
-		cond = not_vscode,
+		-- cond = not_vscode,
+		cond = false,
 		when = { ft = "python" },
 		setup = function()
 			local iron = require("iron.core")
@@ -401,11 +401,12 @@ end
 		spec = gh("smoka7/hop.nvim"),
 		when = "schedule",
 		setup = function()
+      vim.cmd("packadd hop.nvim")
 			require("plugin_config.hop")
 		end,
 	},
 	{
-		spec = { src = gh("lukas-reineke/indent-blankline.nvim"), version = "v3.6.0" },
+		spec = { src = gh("lukas-reineke/indent-blankline.nvim"), version = "v3.11.1" },
 		cond = not_vscode,
 		when = "schedule",
 		setup = function()
@@ -485,14 +486,14 @@ end
 			require("plugin_config.markdown_preview")
 		end,
 	},
-	{
-		spec = gh("robitx/gp.nvim"),
-		cond = not_vscode,
-		when = "schedule",
-		setup = function()
-			require("plugin_config.gp_nvim")
-		end,
-	},
+	-- {
+	-- 	spec = gh("robitx/gp.nvim"),
+	-- 	cond = not_vscode,
+	-- 	when = "schedule",
+	-- 	setup = function()
+	-- 		require("plugin_config.gp_nvim")
+	-- 	end,
+	-- },
 	{
 		spec = { src = gh("max397574/better-escape.nvim"), version = "v1.0.0" },
 		when = "schedule",
@@ -521,16 +522,21 @@ end
 		when = "schedule",
 		setup = function()
 			local cf = require("conform")
+      cf.formatters.ty_fix = {
+        command = "ty",
+        args = {"check", "--fix", "--exit-zero", "$FILENAME"},
+        stdin = false
+      }
 			cf.setup({
 				formatters_by_ft = {
 					lua = { "stylua" },
-					python = { "ruff_fix", "ruff_format" },
+					python = { "ty_fix", "ruff_fix", "ruff_format" },
 					sql = { "sqruff" },
 				},
 			})
 
 			vim.keymap.set({ "n", "v" }, "<leader>f", function()
-				cf.format()
+				cf.format({async = true})
 			end, { silent = true })
 		end,
 	},
@@ -546,57 +552,6 @@ end
     when = "schedule",
     setup = function() vim.cmd([[packadd vim-rhubarb]]) end,
   },
-	-- {
-	-- 	spec = gh("nvim-mini/mini.files"),
-	-- 	cond = has("win32") == 1 and not_vscode,
-	-- 	when = "schedule",
-	-- 	setup = function()
-	-- 		local MiniFiles = require("mini.files")
-	-- 		MiniFiles.setup()
-	-- 		map("n", "<C-t>", function()
-	-- 			MiniFiles.open(vim.api.nvim_buf_get_name(0))
-	-- 		end)
-	--
-	-- 		local set_cwd = function()
-	-- 			local path = (MiniFiles.get_fs_entry() or {}).path
-	-- 			if path == nil then
-	-- 				return vim.notify("Cursor is not on valid entry")
-	-- 			end
-	-- 			vim.fn.chdir(vim.fs.dirname(path))
-	-- 		end
-	--
-	-- 		local yank_path = function()
-	-- 			local path = (MiniFiles.get_fs_entry() or {}).path
-	-- 			if path == nil then
-	-- 				return vim.notify("Cursor is not on valid entry")
-	-- 			end
-	-- 			vim.fn.setreg(vim.v.register, path)
-	-- 		end
-	--
-	-- 		local yank_dir = function()
-	-- 			local path = (MiniFiles.get_fs_entry() or {}).path
-	-- 			if path == nil then
-	-- 				return vim.notify("Cursor is not on valid entry")
-	-- 			end
-	-- 			vim.fn.setreg(vim.v.register, vim.fs.dirname(path))
-	-- 		end
-	--
-	-- 		local ui_open = function()
-	-- 			vim.ui.open(MiniFiles.get_fs_entry().path)
-	-- 		end
-	--
-	-- 		vim.api.nvim_create_autocmd("User", {
-	-- 			pattern = "MiniFilesBufferCreate",
-	-- 			callback = function(args)
-	-- 				local b = args.data.buf_id
-	-- 				vim.keymap.set("n", "~", set_cwd, { buffer = b, desc = "Set cwd" })
-	-- 				vim.keymap.set("n", "gx", ui_open, { buffer = b, desc = "OS open" })
-	-- 				vim.keymap.set("n", "yp", yank_path, { buffer = b, desc = "Yank path" })
-	-- 				vim.keymap.set("n", "yd", yank_dir, { buffer = b, desc = "Yank dir" })
-	-- 			end,
-	-- 		})
-	-- 	end,
-	-- },
 	{
 		spec = gh("glacambre/firenvim"),
 		when = "schedule",

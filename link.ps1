@@ -33,6 +33,31 @@ $currFolder = Split-Path -Parent $MyInvocation.MyCommand.Path
 Link-File -FROM (Join-Path $currFolder "windows" "profile.ps1") -TO $PROFILE
 Link-File -FROM (Join-Path $currFolder "windows" ".gitconfig") -TO "$env:USERPROFILE\.gitconfig"
 Link-File -FROM (Join-Path $currFolder ".config" "nvim") -TO "$env:LOCALAPPDATA\nvim"
+
+# clice reads its config only from the project (clice.toml or .clice/config.toml),
+# so link the CPython one from dotfiles into that path. CPYTHON_ROOT overrides the
+# usual checkout location on another machine.
+$cpythonRoot = if ($env:CPYTHON_ROOT) { $env:CPYTHON_ROOT } else { Join-Path $env:USERPROFILE "projects\cpython\main" }
+$cpythonClice = Join-Path $cpythonRoot ".clice\config.toml"
+if (Test-Path (Split-Path -Parent $cpythonClice)) {
+    $cliceSource = Join-Path $currFolder ".config\clice\cpython.toml"
+    if (Test-Path $cpythonClice) { Remove-Item $cpythonClice -Force }
+    try {
+        New-Item -ItemType SymbolicLink -Path $cpythonClice -Target $cliceSource -ErrorAction Stop | Out-Null
+    }
+    catch {
+        # File symlinks need Developer Mode or admin; a hard link works on the same volume.
+        New-Item -ItemType HardLink -Path $cpythonClice -Target $cliceSource | Out-Null
+    }
+    # Keep the project-local config out of Git via .git/info/exclude (never pushed).
+    $exclude = Join-Path $cpythonRoot ".git\info\exclude"
+    if (Test-Path (Split-Path -Parent $exclude)) {
+        $lines = if (Test-Path $exclude) { @(Get-Content $exclude) } else { @() }
+        if ($lines -notcontains ".clice/") { Add-Content $exclude "`n.clice/" }
+    }
+    Write-Host "Linked '$cpythonClice' -> '$cliceSource'"
+}
+
 Link-File -FROM (Join-Path $currFolder ".config" "nushell") -TO "$env:APPDATA\nushell"
 Link-File -FROM (Join-Path $currFolder ".config" "uv") -TO "$env:APPDATA\uv"
 Link-File -FROM (Join-Path $currFolder ".pip" "pip.conf") -TO "C:\ProgramData\pip\pip.ini"
@@ -70,26 +95,32 @@ Link-File -FROM (Join-Path $currFolder "windows" "komorebi" "basic.ahk") -TO "$e
 # Link-File -From (Join-Path $currFolder "windows" ".glzr" "glazewm" "config.yaml") -TO "$env:USERPROFILE\.glzr\glazewm\config.yaml"
 
 # pynvim
-$pynvimInstalled = uv run -m pip show pynvim 2>$null
-if (-not $pynvimInstalled) {
-    Write-Host "pynvim not found. Installing..."
-    uv run -m pip install pynvim
-} else {
-    Write-Host "pynvim is already installed."
-}
+# $pynvimInstalled = uv run -m pip show pynvim 2>$null
+# if (-not $pynvimInstalled) {
+#     Write-Host "pynvim not found. Installing..."
+#     uv run -m pip install pynvim
+# } else {
+#     Write-Host "pynvim is already installed."
+# }
 
 # im-select
-$targetPath = Join-Path -Path $env:USERPROFILE -ChildPath "AppData\Local\Microsoft\WindowsApps"
-$filePath = Join-Path -Path $targetPath -ChildPath "im-select.exe"
-$downloadUrl = "https://raw.githubusercontent.com/daipeihust/im-select/master/win/out/x86/im-select.exe"  
-if (-not (Test-Path $filePath)) {
-    Write-Host "im-select.exe 不存在，开始下载..."
-    if (-not (Test-Path $targetPath)) { New-Item -ItemType Directory -Path $targetPath | Out-Null }
-    try {
-        Invoke-WebRequest -Uri $downloadUrl -OutFile $filePath -UseBasicParsing
-        Write-Host "下载完成，文件已保存到 $filePath"
-    }
-    catch {
-        Write-Host "下载失败：$_"
-    }
-}
+# $targetPath = Join-Path -Path $env:USERPROFILE -ChildPath "AppData\Local\Microsoft\WindowsApps"
+# $filePath = Join-Path -Path $targetPath -ChildPath "im-select.exe"
+# $downloadUrl = "https://raw.githubusercontent.com/daipeihust/im-select/master/win/out/x86/im-select.exe"  
+# if (-not (Test-Path $filePath)) {
+#     Write-Host "im-select.exe 不存在，开始下载..."
+#     if (-not (Test-Path $targetPath)) { New-Item -ItemType Directory -Path $targetPath | Out-Null }
+#     try {
+#         Invoke-WebRequest -Uri $downloadUrl -OutFile $filePath -UseBasicParsing
+#         Write-Host "下载完成，文件已保存到 $filePath"
+#     }
+#     catch {
+#         Write-Host "下载失败：$_"
+#     }
+# }
+
+Link-File -From (Join-Path $currFolder ".inputrc") -TO "$env:USERPROFILE\.inputrc"
+Link-File -From (Join-Path $currFolder "windows" "clink" "profile.lua") -TO "$env:LOCALAPPDATA\clink\profile.lua"
+Link-File -From (Join-Path $currFolder "windows" "clink" "zoxide.lua") -TO "$env:LOCALAPPDATA\clink\zoxide.lua"
+Link-File -From (Join-Path $currFolder "windows" "clink" "clink_settings") -TO "$env:LOCALAPPDATA\clink\clink_settings"
+Link-File -From (Join-Path $currFolder "windows" "clink" "clink_start.cmd") -TO "$env:LOCALAPPDATA\clink\clink_start.cmd"

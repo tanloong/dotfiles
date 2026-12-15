@@ -8,8 +8,10 @@ local conds = require("luasnip.extras.expand_conditions")
 
 ls.add_snippets("all", {
 	s({ trig = "lrq", wordTrig = false }, { t({ '"' }), i(0), t({ '"' }) }),
-	s({ trig = "lri", wordTrig = false }, { t({ '["' }), i(0), t({ '"]' }) }),
-	s({ trig = "lro", wordTrig = false }, { t({ '("' }), i(0), t({ '")' }) }),
+	s({ trig = "lri", wordTrig = false }, { t({ '[' }), i(0), t({ ']' }) }),
+	s({ trig = "lro", wordTrig = false }, { t({ '(' }), i(0), t({ ')' }) }),
+	s({ trig = "lrc", wordTrig = false }, { t({ '{' }), i(0), t({ '}' }) }),
+	s({ trig = "lrk", wordTrig = false }, { t({ '`' }), i(0), t({ '`' }) }),
 }, { type = "autosnippets" })
 
 ls.add_snippets(

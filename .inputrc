@@ -30,3 +30,13 @@ set colored-stats off
 set completion-query-items 100
 set page-completions off
 set completion-display-width 0
+
+$if clink
+  "\C-l": clear-screen
+
+  # Tab (0x09) and Ctrl+I are the same byte to Readline.  Don't bind "\C-i",
+  # or it also replaces Tab and breaks completion and "~" expansion.
+  # Instead enable `clink set terminal.differentiate_keys true`, which makes
+  # Ctrl+I send a distinct sequence that can be bound on its own.
+  "\e[27;5;73~": clink-insert-suggested-line   # Ctrl+I accepts inline suggestion
+$endif
