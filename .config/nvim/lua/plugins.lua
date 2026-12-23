@@ -337,59 +337,59 @@ end
 			require("plugin_config.vim_markdown_toc")
 		end,
 	},
-	{
-		spec = "https://github.com/Vigemus/iron.nvim",
-		-- cond = not_vscode,
-		cond = false,
-		when = { ft = "python" },
-		setup = function()
-			local iron = require("iron.core")
-			local common = require("iron.fts.common")
-
-			iron.setup({
-				config = {
-					scratch_repl = true,
-					repl_definition = {
-						sh = { command = { "bash" } },
-						python = {
-							command = { "python" },
-							format = common.bracketed_paste_python,
-							block_dividers = { "# %%", "#%%" },
-							env = { PYTHON_BASIC_REPL = "1" },
-						},
-						lua = { command = { "lua" } },
-						php = { command = { "php", "-a" } },
-						r = { command = { "R" } },
-						rmd = { command = { "R" } },
-					},
-					repl_open_cmd = require("iron.view").split.horizontal.botright(0.35),
-				},
-				keymaps = {
-					send_motion = "<space>sc",
-					visual_send = "<space>sc",
-					send_file = "<space>sf",
-					send_line = "<space>sl",
-					send_until_cursor = "<space>su",
-					send_mark = "<space>sm",
-					mark_motion = "<space>mc",
-					mark_visual = "<space>mc",
-					remove_mark = "<space>md",
-					cr = "<space>s<cr>",
-					interrupt = "<space>s<space>",
-					exit = "<space>sq",
-					clear = "<space>cl",
-					send_code_block = "<space>sb",
-					send_code_block_and_move = "<space>sn",
-				},
-				highlight = { italic = false },
-				ignore_blank_lines = true,
-			})
-			vim.keymap.set("n", "<space>rs", "<cmd>IronRepl<cr>")
-			vim.keymap.set("n", "<space>rr", "<cmd>IronRestart<cr>")
-			vim.keymap.set("n", "<space>rf", "<cmd>IronFocus<cr>")
-			vim.keymap.set("n", "<space>rh", "<cmd>IronHide<cr>")
-		end,
-	},
+	-- {
+	-- 	spec = "https://github.com/Vigemus/iron.nvim",
+	-- 	-- cond = not_vscode,
+	-- 	cond = false,
+	-- 	when = { ft = "python" },
+	-- 	setup = function()
+	-- 		local iron = require("iron.core")
+	-- 		local common = require("iron.fts.common")
+	--
+	-- 		iron.setup({
+	-- 			config = {
+	-- 				scratch_repl = true,
+	-- 				repl_definition = {
+	-- 					sh = { command = { "bash" } },
+	-- 					python = {
+	-- 						command = { "python" },
+	-- 						format = common.bracketed_paste_python,
+	-- 						block_dividers = { "# %%", "#%%" },
+	-- 						env = { PYTHON_BASIC_REPL = "1" },
+	-- 					},
+	-- 					lua = { command = { "lua" } },
+	-- 					php = { command = { "php", "-a" } },
+	-- 					r = { command = { "R" } },
+	-- 					rmd = { command = { "R" } },
+	-- 				},
+	-- 				repl_open_cmd = require("iron.view").split.horizontal.botright(0.35),
+	-- 			},
+	-- 			keymaps = {
+	-- 				send_motion = "<space>sc",
+	-- 				visual_send = "<space>sc",
+	-- 				send_file = "<space>sf",
+	-- 				send_line = "<space>sl",
+	-- 				send_until_cursor = "<space>su",
+	-- 				send_mark = "<space>sm",
+	-- 				mark_motion = "<space>mc",
+	-- 				mark_visual = "<space>mc",
+	-- 				remove_mark = "<space>md",
+	-- 				cr = "<space>s<cr>",
+	-- 				interrupt = "<space>s<space>",
+	-- 				exit = "<space>sq",
+	-- 				clear = "<space>cl",
+	-- 				send_code_block = "<space>sb",
+	-- 				send_code_block_and_move = "<space>sn",
+	-- 			},
+	-- 			highlight = { italic = false },
+	-- 			ignore_blank_lines = true,
+	-- 		})
+	-- 		vim.keymap.set("n", "<space>rs", "<cmd>IronRepl<cr>")
+	-- 		vim.keymap.set("n", "<space>rr", "<cmd>IronRestart<cr>")
+	-- 		vim.keymap.set("n", "<space>rf", "<cmd>IronFocus<cr>")
+	-- 		vim.keymap.set("n", "<space>rh", "<cmd>IronHide<cr>")
+	-- 	end,
+	-- },
 	{
 		spec = gitee("mirrors/vimtex.git"),
 		when = { ft = "tex" },
