@@ -33,6 +33,8 @@ set completion-display-width 0
 
 $if clink
   "\C-l": clear-screen
+  # ctrl-h
+  "\e[27;5;72~": backward-delete-char
 
   # Tab (0x09) and Ctrl+I are the same byte to Readline.  Don't bind "\C-i",
   # or it also replaces Tab and breaks completion and "~" expansion.

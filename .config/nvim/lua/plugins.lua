@@ -106,6 +106,7 @@ local plugins = {
 		spec = gh("nvim-treesitter/nvim-treesitter"),
 		when = "schedule",
 		setup = function()
+      vim.cmd("packadd nvim-treesitter")
 			require("plugin_config.nvim_treesitter")
 		end, },
 	-- {
@@ -505,7 +506,9 @@ end
 			map("n", "<SPACE><SPACE>", '/<<>><CR>:set nohlsearch<CR>"_c4<right>')
 		end,
 	},
-  {spec = gh("justinmk/guh.nvim"), when = "schedule", },
+  {spec = gh("justinmk/guh.nvim"), when = "schedule", setup = function()
+    vim.cmd("packadd guh.nvim")
+  end },
 	{
 		spec = gh("folke/lazydev.nvim"),
 		when = { ft = "lua" },

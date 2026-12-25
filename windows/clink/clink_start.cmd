@@ -12,6 +12,7 @@ doskey co=cargo $*
 doskey so=scoop $*
 doskey za=sumatrapdf $*
 doskey r=yazi $*
+doskey s=start .
 
 if not defined EDITOR       set "EDITOR=nvim -u NONE"
 if not defined VISUAL       set "VISUAL=nvim -u NONE"

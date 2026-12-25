@@ -407,9 +407,3 @@ map("n", "gd", vim.lsp.buf.definition)
 map({ "n", "v" }, "<leader>qf", function() vim.lsp.buf.code_action({ context = { only = { "quickfix" } }, apply = true }) end, { desc = "LSP quickfix (apply fix at cursor)" })
 map("n", "gcb", "<Cmd>e ++enc=gbk<CR>")
 map("n", "gcu", "<Cmd>e ++enc=utf-8<CR>")
-
--- -- 使用 ctrl+num 来切换 tabpage
--- for i = 1, 9 do
---   map("n", ("<C-%d>"):format(i), ("%dgt"):format(i))
---   map("t", ("<C-%d>"):format(i), ("<C-\\><C-n>%dgt"):format(i))
--- end
